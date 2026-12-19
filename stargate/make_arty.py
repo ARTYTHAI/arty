@@ -55,8 +55,9 @@ def text_frame(dys=(0, 0, 0, 0), f=None):
     return f
 
 
-frames = []
+frames, marks = [], []
 
+marks.append(len(frames))
 # 1) วาร์ป: เส้นแสงพุ่งจากกลางออกสองฝั่ง เร่งขึ้นเรื่อยๆ (24 เฟรม)
 streaks = [[random.uniform(0, 20), random.randrange(H), random.uniform(1.5, 4), random.choice([-1, 1])] for _ in range(26)]
 for k in range(24):
@@ -72,6 +73,7 @@ for k in range(24):
             s[0], s[1] = random.uniform(0, 6), random.randrange(H)
     frames.append(f)
 
+marks.append(len(frames))
 # 2) แฟลชเต็มจอ แล้วดาวหาง 2 ดวงพุ่งจากปลายสองข้างเข้าชนกลาง (2 + 18 เฟรม)
 frames.append(~blank())
 frames.append(blank())
@@ -87,6 +89,7 @@ for k in range(18):
         mput(f, dx, y)
     frames.append(f)
 
+marks.append(len(frames))
 # 3) ระเบิดกระจายเต็มความกว้างจอ (16 เฟรม)
 parts = []
 for _ in range(160):
@@ -113,6 +116,7 @@ def wings(f, k, start=0):
             mput(f, dx + off + 1, y)
 
 
+marks.append(len(frames))
 # 4) A R T Y ร่วงลงมาเด้ง + ปีกเริ่มวิ่ง (26 เฟรม)
 def bounce(t):
     seq = [-8, -6, -4, -2, 0, -1, -1, 0]
@@ -124,6 +128,7 @@ for k in range(26):
     text_frame([-9 if k - i * 4 < 0 else bounce(k - i * 4) for i in range(4)], f)
     frames.append(f)
 
+marks.append(len(frames))
 # 5) ปีกวิ่ง + แสงวาบเฉียงกวาดผ่านตัวอักษรแล้ววิ่งออกไปสองฝั่ง (30 เฟรม)
 for k in range(30):
     f = blank()
@@ -139,6 +144,7 @@ for k in range(30):
                     f[y, xi] = not f[y, xi]
     frames.append(f)
 
+marks.append(len(frames))
 # 6) ตัวอักษรเป็นคลื่น + แท่ง equalizer สมมาตรเต้นสองฝั่ง (26 เฟรม)
 for k in range(26):
     f = blank()
@@ -152,6 +158,7 @@ for k in range(26):
             mput(f, dx, y); mput(f, dx + 1, y)
     frames.append(f)
 
+marks.append(len(frames))
 # 7) ตัวอักษรแตกกระเด็นออกสองฝั่ง (16 เฟรม)
 dots = []
 for i in range(4):
@@ -165,6 +172,7 @@ for k in range(16):
         d[0] += d[2]; d[1] += d[3]; d[3] += 0.3
     frames.append(f)
 
+marks.append(len(frames))
 # 8) คลื่นไซน์คู่เต็มจอวิ่งสวนกัน -> ยุบเป็นเส้น -> หดเข้ากลาง -> กะพริบ (28 + 12 เฟรม)
 for k in range(28):
     f = blank()
@@ -183,6 +191,16 @@ for k in range(12):
         f[3:5, 114:116] = k % 2 == 0
     frames.append(f)
 
+
+marks.append(len(frames))
+
+# ย่อให้เหลือ 80 เฟรมเท่าไฟล์ต้นฉบับ (Shrimp) โดยเลือกเฟรมกระจายในแต่ละฉาก เก็บต้น-ท้ายฉากไว้
+BUDGET = [9, 9, 8, 13, 11, 10, 8, 12]
+full = frames
+frames = []
+for (a, b), n in zip(zip(marks, marks[1:]), BUDGET):
+    frames += [full[i] for i in np.linspace(a, b - 1, n).round().astype(int)]
+assert len(frames) == 80
 
 # ---------- export ----------
 def encode(f):
